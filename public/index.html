@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Хмарне файлове сховище — керування, обмін та спільний доступ до файлів">
+    <title>FileVault — Файловий менеджер</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ========== ЕКРАН ВХОДУ ========== -->
+<div id="auth-screen" class="screen active">
+    <div class="auth-container">
+        <div class="auth-logo">
+            <div class="logo-icon">
+                <svg viewBox="0 0 48 48" fill="none">
+                    <rect x="4" y="8" width="40" height="32" rx="4" stroke="currentColor" stroke-width="2.5"/>
+                    <path d="M4 16h40" stroke="currentColor" stroke-width="2.5"/>
+                    <circle cx="10" cy="12" r="1.5" fill="currentColor"/>
+                    <circle cx="16" cy="12" r="1.5" fill="currentColor"/>
+                    <circle cx="22" cy="12" r="1.5" fill="currentColor"/>
+                    <path d="M16 28l6-6 6 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M22 22v12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <h1>FileVault</h1>
+            <p class="auth-subtitle">Безпечне файлове сховище</p>
+        </div>
+
+        <!-- Форма входу -->
+        <form id="login-form" class="auth-form active">
+            <h2>Вхід в систему</h2>
+            <div class="form-group">
+                <label for="login-username">Ім'я користувача</label>
+                <input type="text" id="login-username" placeholder="Введіть логін" required>
+            </div>
+            <div class="form-group">
+                <label for="login-password">Пароль</label>
+                <input type="password" id="login-password" placeholder="Введіть пароль" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full" id="login-btn">Увійти</button>
+            <p class="auth-switch">Немає акаунта? <a href="#" id="show-register">Зареєструватися</a></p>
+            <div class="demo-accounts">
+                <p>Демо-акаунти:</p>
+                <div class="demo-chips">
+                    <button type="button" class="demo-chip" data-user="admin" data-pass="admin123">admin</button>
+                    <button type="button" class="demo-chip" data-user="user1" data-pass="user123">user1</button>
+                    <button type="button" class="demo-chip" data-user="user2" data-pass="user234">user2</button>
+                </div>
+            </div>
+        </form>
+
+        <!-- Форма реєстрації -->
+        <form id="register-form" class="auth-form">
+            <h2>Реєстрація</h2>
+            <div class="form-group">
+                <label for="reg-username">Ім'я користувача</label>
+                <input type="text" id="reg-username" placeholder="Придумайте логін" required>
+            </div>
+            <div class="form-group">
+                <label for="reg-email">Email</label>
+                <input type="email" id="reg-email" placeholder="your@email.com" required>
+            </div>
+            <div class="form-group">
+                <label for="reg-password">Пароль</label>
+                <input type="password" id="reg-password" placeholder="Мінімум 4 символи" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full" id="register-btn">Зареєструватися</button>
+            <p class="auth-switch">Вже є акаунт? <a href="#" id="show-login">Увійти</a></p>
+        </form>
+    </div>
+</div>
+
+<!-- ========== ГОЛОВНИЙ ЕКРАН ========== -->
+<div id="app-screen" class="screen">
+    <!-- Хедер -->
+    <header class="app-header">
+        <div class="header-left">
+            <div class="header-logo">
+                <svg viewBox="0 0 48 48" fill="none" width="28" height="28">
+                    <rect x="4" y="8" width="40" height="32" rx="4" stroke="currentColor" stroke-width="2.5"/>
+                    <path d="M4 16h40" stroke="currentColor" stroke-width="2.5"/>
+                    <circle cx="10" cy="12" r="1.5" fill="currentColor"/>
+                    <circle cx="16" cy="12" r="1.5" fill="currentColor"/>
+                    <circle cx="22" cy="12" r="1.5" fill="currentColor"/>
+                </svg>
+            </div>
+            <span class="header-title">FileVault</span>
+        </div>
+        <div class="header-right">
+            <span class="user-badge" id="user-badge">
+                <span class="user-avatar" id="user-avatar">A</span>
+                <span id="user-name">admin</span>
+            </span>
+            <button class="btn btn-ghost" id="logout-btn" title="Вийти">
+                <svg viewBox="0 0 24 24" fill="none" width="20" height="20">
+                    <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <polyline points="16,17 21,12 16,7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <line x1="21" y1="12" x2="9" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Навігація табів -->
+    <nav class="tabs">
+        <button class="tab active" data-tab="my-files" id="tab-my-files">
+            <svg viewBox="0 0 24 24" fill="none" width="18" height="18"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Мої файли
+        </button>
+        <button class="tab" data-tab="shared-with-me" id="tab-shared">
+            <svg viewBox="0 0 24 24" fill="none" width="18" height="18"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="2"/><path d="M23 21v-2a4 4 0 00-3-3.87" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M16 3.13a4 4 0 010 7.75" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Спільні зі мною
+        </button>
+    </nav>
+
+    <!-- Панель інструментів -->
+    <div class="toolbar">
+        <div class="toolbar-left">
+            <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" width="18" height="18"><circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="2"/><line x1="21" y1="21" x2="16.65" y2="16.65" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                <input type="text" id="search-input" placeholder="Пошук файлів...">
+            </div>
+        </div>
+        <div class="toolbar-right">
+            <div class="sort-group">
+                <label>Сортувати:</label>
+                <select id="sort-select">
+                    <option value="date">За датою</option>
+                    <option value="name">За назвою</option>
+                    <option value="size">За розміром</option>
+                    <option value="type">За типом</option>
+                </select>
+                <button class="btn btn-icon" id="sort-order-btn" title="Змінити порядок">
+                    <svg viewBox="0 0 24 24" fill="none" width="18" height="18"><path d="M12 5v14M5 12l7 7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+            </div>
+            <button class="btn btn-primary" id="upload-btn">
+                <svg viewBox="0 0 24 24" fill="none" width="18" height="18"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="17,8 12,3 7,8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="12" y1="3" x2="12" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                Завантажити
+            </button>
+        </div>
+    </div>
+
+    <!-- Прихований input для файлу -->
+    <input type="file" id="file-input" hidden multiple>
+
+    <!-- Список файлів -->
+    <div class="file-list-container">
+        <div class="file-list-header">
+            <span class="fh-name">Назва</span>
+            <span class="fh-size">Розмір</span>
+            <span class="fh-type">Тип</span>
+            <span class="fh-date">Дата</span>
+            <span class="fh-actions">Дії</span>
+        </div>
+        <div id="file-list" class="file-list">
+            <!-- файли будуть тут -->
+        </div>
+        <div id="empty-state" class="empty-state hidden">
+            <svg viewBox="0 0 80 80" fill="none" width="80" height="80">
+                <rect x="10" y="18" width="60" height="48" rx="6" stroke="currentColor" stroke-width="2" opacity="0.3"/>
+                <path d="M10 28h60" stroke="currentColor" stroke-width="2" opacity="0.3"/>
+                <path d="M30 48l8-8 8 8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+                <path d="M38 40v16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" opacity="0.5"/>
+            </svg>
+            <p>Тут поки порожньо</p>
+            <span>Завантажте свій перший файл</span>
+        </div>
+    </div>
+</div>
+
+<!-- ========== МОДАЛЬНЕ ВІКНО СПІЛЬНОГО ДОСТУПУ ========== -->
+<div id="share-modal" class="modal hidden">
+    <div class="modal-overlay"></div>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Спільний доступ</h3>
+            <button class="modal-close" id="share-modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p class="share-file-name" id="share-file-name">filename.txt</p>
+
+            <!-- Надати доступ користувачу -->
+            <div class="share-section">
+                <h4>Надати доступ користувачу</h4>
+                <div class="share-form">
+                    <select id="share-user-select">
+                        <option value="">Оберіть користувача...</option>
+                    </select>
+                    <select id="share-permission-select">
+                        <option value="read">Тільки перегляд</option>
+                        <option value="download">Перегляд та завантаження</option>
+                    </select>
+                    <button class="btn btn-primary" id="share-user-btn">Надати</button>
+                </div>
+            </div>
+
+            <!-- Поточні спільні доступи -->
+            <div class="share-section">
+                <h4>Хто має доступ</h4>
+                <div id="share-list" class="share-list">
+                    <p class="share-empty">Нікому ще не надано доступ</p>
+                </div>
+            </div>
+
+            <!-- Посилання -->
+            <div class="share-section">
+                <h4>Посилання для доступу</h4>
+                <div class="share-link-form">
+                    <select id="link-permission-select">
+                        <option value="read">Тільки перегляд</option>
+                        <option value="download">Перегляд та завантаження</option>
+                    </select>
+                    <button class="btn btn-secondary" id="create-link-btn">Створити посилання</button>
+                </div>
+                <div id="share-links-list" class="share-links-list"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========== СТОРІНКА СПІЛЬНОГО ПОСИЛАННЯ ========== -->
+<div id="shared-link-screen" class="screen">
+    <div class="shared-link-container">
+        <div class="auth-logo">
+            <div class="logo-icon">
+                <svg viewBox="0 0 48 48" fill="none">
+                    <rect x="4" y="8" width="40" height="32" rx="4" stroke="currentColor" stroke-width="2.5"/>
+                    <path d="M4 16h40" stroke="currentColor" stroke-width="2.5"/>
+                    <circle cx="10" cy="12" r="1.5" fill="currentColor"/>
+                    <circle cx="16" cy="12" r="1.5" fill="currentColor"/>
+                    <circle cx="22" cy="12" r="1.5" fill="currentColor"/>
+                </svg>
+            </div>
+            <h1>FileVault</h1>
+        </div>
+        <div class="shared-file-card" id="shared-file-card">
+            <div class="shared-file-icon">📄</div>
+            <h2 id="shared-file-name">Завантаження...</h2>
+            <p id="shared-file-meta"></p>
+            <div id="shared-file-actions"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast повідомлення -->
+<div id="toast-container" class="toast-container"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
